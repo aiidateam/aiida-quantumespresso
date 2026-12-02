@@ -45,7 +45,7 @@ class ProtocolMixin:
     @classmethod
     def get_protocol_inputs(
         cls,
-        protocol: Optional[dict] = None,
+        protocol: Optional[str] = None,
         overrides: Union[dict, pathlib.Path, None] = None,
     ) -> dict:
         """Return the inputs for the given workflow class and protocol.
