@@ -219,3 +219,57 @@ def test_projwfc_xml_failures(generate_projwfc_node, generate_parser, tmpdir, te
 
     assert calcfunction.is_failed, calcfunction.process_state
     assert calcfunction.exit_status == exit_status
+
+
+def test_projwfc_missing_pdos_tot(generate_projwfc_node, generate_parser, tmpdir):
+    """Test ``ProjwfcParser`` returns ``ERROR_MISSING_PDOSTOT_FILE`` when ``*pdos_tot*`` is absent."""
+    node = generate_projwfc_node('nonpolarised')
+    for path in tmpdir.listdir('*pdos_tot*'):
+        path.remove()
+
+    parser = generate_parser('quantumespresso.projwfc')
+    _, calcfunction = parser.parse_from_node(node, store_provenance=False, retrieved_temporary_folder=tmpdir)
+
+    assert calcfunction.is_failed, calcfunction.process_state
+    assert calcfunction.exit_status == node.process_class.exit_codes.ERROR_MISSING_PDOSTOT_FILE.status
+
+
+def test_projwfc_unreadable_pdos_tot(generate_projwfc_node, generate_parser, tmpdir):
+    """Test ``ProjwfcParser`` returns ``ERROR_READING_PDOSTOT_FILE`` when ``*pdos_tot*`` cannot be read."""
+    node = generate_projwfc_node('nonpolarised')
+    for path in tmpdir.listdir('*pdos_tot*'):
+        path.remove()
+        path.mkdir()
+
+    parser = generate_parser('quantumespresso.projwfc')
+    _, calcfunction = parser.parse_from_node(node, store_provenance=False, retrieved_temporary_folder=tmpdir)
+
+    assert calcfunction.is_failed, calcfunction.process_state
+    assert calcfunction.exit_status == node.process_class.exit_codes.ERROR_READING_PDOSTOT_FILE.status
+
+
+def test_projwfc_missing_ldos_boxes(generate_projwfc_node, generate_parser, tmpdir):
+    """Test ``ProjwfcParser`` returns ``ERROR_MISSING_LDOSBOXES_FILE`` when ``*ldos_boxes*`` is absent."""
+    node = generate_projwfc_node('tdosinboxes')
+    for path in tmpdir.listdir('*ldos_boxes*'):
+        path.remove()
+
+    parser = generate_parser('quantumespresso.projwfc')
+    _, calcfunction = parser.parse_from_node(node, store_provenance=False, retrieved_temporary_folder=tmpdir)
+
+    assert calcfunction.is_failed, calcfunction.process_state
+    assert calcfunction.exit_status == node.process_class.exit_codes.ERROR_MISSING_LDOSBOXES_FILE.status
+
+
+def test_projwfc_unreadable_ldos_boxes(generate_projwfc_node, generate_parser, tmpdir):
+    """Test ``ProjwfcParser`` returns ``ERROR_READING_LDOSBOXES_FILE`` when ``*ldos_boxes*`` cannot be read."""
+    node = generate_projwfc_node('tdosinboxes')
+    for path in tmpdir.listdir('*ldos_boxes*'):
+        path.remove()
+        path.mkdir()
+
+    parser = generate_parser('quantumespresso.projwfc')
+    _, calcfunction = parser.parse_from_node(node, store_provenance=False, retrieved_temporary_folder=tmpdir)
+
+    assert calcfunction.is_failed, calcfunction.process_state
+    assert calcfunction.exit_status == node.process_class.exit_codes.ERROR_READING_LDOSBOXES_FILE.status
