@@ -79,6 +79,8 @@ class ProjwfcParser(BaseParser):
             energy, dos_node, pdos_node, pdos_array = self._parse_pdos_files(
                 retrieved_temporary_folder, nspin, spinorbit, logs
             )
+            if 'ERROR_READING_PDOSTOT_FILE' in logs.error or 'ERROR_MISSING_PDOSTOT_FILE' in logs.error:
+                return self._exit_code_from_logs(logs)
 
             self.out('Dos', dos_node)
             self.out('Pdos', pdos_node)
@@ -93,6 +95,9 @@ class ProjwfcParser(BaseParser):
             energy, dos_node, pdos_node, ldos_node = self._parse_ldos_boxes_file(
                 retrieved_temporary_folder, nspin, logs
             )
+            if 'ERROR_READING_LDOSBOXES_FILE' in logs.error or 'ERROR_MISSING_LDOSBOXES_FILE' in logs.error:
+                return self._exit_code_from_logs(logs)
+
             self.out('Dos', dos_node)
             self.out('Pdos', pdos_node)
             self.out('Ldos', ldos_node)
@@ -103,6 +108,14 @@ class ProjwfcParser(BaseParser):
             )
             warnings.warn(msg)
 
+        exit_code = self._exit_code_from_logs(logs)
+        if exit_code is not None:
+            return exit_code
+
+        return self.exit(logs=logs)
+
+    def _exit_code_from_logs(self, logs: AttributeDict) -> ExitCode | None:
+        """Return the highest-priority exit code recorded in ``logs.error``, if any."""
         for exit_code in [
             'ERROR_OUTPUT_STDOUT_MISSING',
             'ERROR_OUTPUT_STDOUT_READ',
@@ -115,8 +128,7 @@ class ProjwfcParser(BaseParser):
         ]:
             if exit_code in logs.error:
                 return self.exit(self.exit_codes.get(exit_code), logs)
-
-        return self.exit(logs=logs)
+        return None
 
     def _parse_xml(self, retrieved_temporary_folder: Path) -> tuple[dict, AttributeDict, Optional[ExitCode]]:
         """Parse the XML file.
@@ -360,10 +372,10 @@ class ProjwfcParser(BaseParser):
                 pdostot_array = np.atleast_2d(np.genfromtxt(pdostot_file))
         except (OSError, KeyError):
             logs.error.append('ERROR_READING_PDOSTOT_FILE')
-            return np.array([]), XyData(), np.array([])
+            return np.array([]), XyData(), XyData(), np.array([])
         except StopIteration:
             logs.error.append('ERROR_MISSING_PDOSTOT_FILE')
-            return np.array([]), XyData(), np.array([])
+            return np.array([]), XyData(), XyData(), np.array([])
 
         is_kresolved = re.search(r'ik', labels) is not None
         index_offset = 1 if is_kresolved else 0
@@ -462,10 +474,10 @@ class ProjwfcParser(BaseParser):
                 ldosboxes_array = np.atleast_2d(np.genfromtxt(ldosboxes_file))
         except (OSError, KeyError):
             logs.error.append('ERROR_READING_LDOSBOXES_FILE')
-            return np.array([]), XyData(), XyData()
+            return np.array([]), XyData(), XyData(), XyData()
         except StopIteration:
             logs.error.append('ERROR_MISSING_LDOSBOXES_FILE')
-            return np.array([]), XyData(), XyData()
+            return np.array([]), XyData(), XyData(), XyData()
 
         is_kresolved = re.search(r'ik', labels) is not None
         index_offset = 1 if is_kresolved else 0
