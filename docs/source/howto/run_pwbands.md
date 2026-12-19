@@ -51,6 +51,31 @@ The workchain will automatically:
 
 ---
 
+## Calculate projected bands
+
+`ProjwfcBandsWorkChain` extends the bands workflow with a `projwfc.x` calculation that reads the bands calculation's remote folder.
+Configure both codes on the same computer, then build and submit the workflow:
+
+```python
+from aiida_quantumespresso.workflows.projwfc.bands import ProjwfcBandsWorkChain
+
+projwfc_code = orm.load_code('projwfc@localhost')
+builder = ProjwfcBandsWorkChain.get_builder_from_protocol(
+    pw_code=code,
+    projwfc_code=projwfc_code,
+    structure=structure,
+    protocol='balanced',
+)
+workchain_node = submit(builder)
+```
+
+The workflow entry point is `quantumespresso.projwfc.bands`.
+It exposes the usual bands outputs alongside the `projwfc` namespace, which contains the projection calculation's outputs.
+The projection stage uses `quantumespresso.projwfc.base`, a restart workchain that can retry certain incomplete-output failures.
+As with the ordinary bands workflow, supply an already relaxed structure if relaxation is required.
+
+---
+
 ## Customizing the workflow
 
 ### Specifying custom k-points list
