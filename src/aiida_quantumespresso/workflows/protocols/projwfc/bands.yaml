@@ -1,0 +1,10 @@
+default_inputs:
+    clean_workdir: False
+default_protocol: balanced
+protocols:
+    balanced:
+        description: 'Protocol to perform the computation at normal precision at moderate computational cost.'
+    stringent:
+        description: 'Protocol to perform the computation at high precision at higher computational cost.'
+    fast:
+        description: 'Protocol to perform the computation at low precision at minimal computational cost for testing purposes.'

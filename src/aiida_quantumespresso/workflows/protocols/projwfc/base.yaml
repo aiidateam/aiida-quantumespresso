@@ -1,0 +1,20 @@
+default_inputs:
+    clean_workdir: False
+    projwfc:
+        parameters:
+            PROJWFC:
+                deltae: 0.2
+        metadata:
+            options:
+                resources:
+                    num_machines: 1
+                max_wallclock_seconds: 43200
+                withmpi: True
+default_protocol: balanced
+protocols:
+    balanced:
+        description: 'Protocol to perform the computation at normal precision at moderate computational cost.'
+    stringent:
+        description: 'Protocol to perform the computation at high precision at higher computational cost.'
+    fast:
+        description: 'Protocol to perform the computation at low precision at minimal computational cost for testing purposes.'
